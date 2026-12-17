@@ -52,7 +52,7 @@ tap_text "Cari:" 2
 type_text "2650XM"
 sleep 2
 shot 04-cari-2650xm; dump 04-cari-2650xm
-tap_text "2650XM" 3
+tap_text "+ Tambah" 3
 shot 05-pilih-2650xm; dump 05-pilih-2650xm
 
 echo "== taruh di kanvas =="
