@@ -17,7 +17,7 @@ shot 01-welcome
 
 # Masuk workspace: tombol mulai/masuk di welcome (kira-kira tengah bawah).
 # Kalau welcome sudah di-skip, tap ini jatuh di kanvas kosong, tidak merusak.
-tap 270 820 4
+tap 405 785 4
 shot 02-workspace
 
 echo "== selesai =="
