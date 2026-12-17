@@ -41,6 +41,8 @@ shot 01-welcome; dump 01-welcome
 
 tap_text "Lewati" 3
 shot 02-workspace; dump 02-workspace
+tap_text "Nanti saja" 3
+shot 02b-workspace-bersih; dump 02b-workspace-bersih
 tap_text "Buang" 2
 
 echo "== katalog cari 2650XM =="
