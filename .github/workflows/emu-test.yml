@@ -1,0 +1,55 @@
+name: Netly Emulator Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: "URL APK Netly (release asset repo ini)"
+        required: true
+      script:
+        description: "Path skrip tes di repo"
+        required: false
+        default: "scripts/test.sh"
+
+jobs:
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+      - name: Download APK
+        run: |
+          curl -L --fail -o netly.apk "${{ inputs.apk_url }}"
+          ls -lh netly.apk
+      - name: Run emulator test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 3072M
+          heap-size: 512M
+          disk-size: 4G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            mkdir -p shots
+            adb shell wm size 540x960
+            adb shell wm density 240
+            bash "${{ inputs.script }}" 2>&1 | tee test.log
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: netly-emu-shots-${{ github.run_number }}
+          path: |
+            shots/
+            test.log
+          if-no-files-found: warn
