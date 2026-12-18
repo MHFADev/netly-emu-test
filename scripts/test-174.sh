@@ -52,6 +52,8 @@ tap_text "Cari:" 2
 type_text "2650XM"
 sleep 2
 shot 04-cari-2650xm; dump 04-cari-2650xm
+key 4 2
+shot 04b-keyboard-tutup; dump 04b-keyboard-tutup
 tap_text "+ Tambah" 3
 shot 05-pilih-2650xm; dump 05-pilih-2650xm
 
