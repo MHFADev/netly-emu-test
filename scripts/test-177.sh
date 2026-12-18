@@ -17,7 +17,9 @@ tap_text() {
 import re, sys
 label = sys.argv[1]
 xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
-for m in re.finditer(r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+matches=list(re.finditer(r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml))
+matches.sort(key=lambda m: 0 if m.group(1).strip().lower()==label.lower() else 1)
+for m in matches:
     if label.lower() in m.group(1).lower():
         x = (int(m.group(2)) + int(m.group(4))) // 2
         y = (int(m.group(3)) + int(m.group(5))) // 2
