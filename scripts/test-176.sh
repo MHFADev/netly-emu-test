@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Tes manual Netly 1.76.0 (540x960@240): tema monokrom logo di
+# welcome/workspace/dock/inspector (perangkat tetap berwarna) ->
+# taruh manual 2801 + 2811 -> kabel Copper Straight-Through ->
+# port picker kedua ujung -> inspector 2801. Tanpa import .npt.
+set -u
+mkdir -p shots
+shot() { adb exec-out screencap -p > "shots/$1.png"; echo "SHOT $1"; }
+dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml > "shots/$1.xml" 2>/dev/null; echo "DUMP $1"; }
+tap() { echo "TAP $1 $2"; adb shell input tap "$1" "$2"; sleep "${3:-2}"; }
+tap_text() {
+  local label="$1" wait_s="${2:-2}"
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null
+  local coords
+  coords=$(python3 - "$label" <<'PY'
+import re, sys
+label = sys.argv[1]
+xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+for m in re.finditer(r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+    if label.lower() in m.group(1).lower():
+        x = (int(m.group(2)) + int(m.group(4))) // 2
+        y = (int(m.group(3)) + int(m.group(5))) // 2
+        print(x, y); break
+PY
+)
+  if [ -n "$coords" ]; then echo "TAP_TEXT '$label' -> $coords"; adb shell input tap $coords; else echo "TAP_TEXT GAGAL '$label' tidak ketemu"; fi
+  sleep "$wait_s"
+}
+type_text() { echo "TEXT $1"; adb shell input text "$(echo "$1" | sed 's/ /%s/g')"; sleep 2; }
+key() { adb shell input keyevent "$1"; sleep "${2:-1}"; }
+place_model() {
+  local model="$1" x="$2" y="$3" tag="$4"
+  tap_text "Cari" 3
+  tap_text "Cari:" 2
+  type_text "$model"
+  sleep 2
+  shot "$tag-cari-$model"; dump "$tag-cari-$model"
+  key 4 2
+  tap_text "+ Tambah" 3
+  tap "$x" "$y" 3
+  shot "$tag-$model-ditaruh"; dump "$tag-$model-ditaruh"
+}
+
+echo "== install =="
+adb install -r netly.apk
+adb shell dumpsys package com.netsim.tkj.app | grep -E "versionName|versionCode" | head -2
+
+echo "== launch: welcome tema monokrom =="
+adb shell monkey -p com.netsim.tkj.app -c android.intent.category.LAUNCHER 1
+sleep 8
+shot 01-welcome-tema; dump 01-welcome-tema
+tap_text "Lewati" 3
+tap_text "Nanti saja" 3
+tap_text "Buang" 2
+shot 02-workspace-tema; dump 02-workspace-tema
+
+echo "== taruh 2801 lalu 2811 manual =="
+place_model "2801" 150 340 "03"
+place_model "2811" 390 340 "04"
+sleep 4
+shot 05-dua-router-label; dump 05-dua-router-label
+
+echo "== kabeli: dock Kabel -> Copper Straight-Through =="
+tap_text "Perangkat:" 3
+shot 06-dock-mengembang; dump 06-dock-mengembang
+tap_text "Kabel" 3
+shot 07-dock-kabel; dump 07-dock-kabel
+tap_text "Copper Straight-Through" 3
+shot 08-mode-kabel; dump 08-mode-kabel
+tap 150 340 3
+shot 09-port-picker-sumber; dump 09-port-picker-sumber
+tap_text "Fa0/0" 3
+shot 10-sumber-dipilih; dump 10-sumber-dipilih
+tap 390 340 3
+shot 11-port-picker-tujuan; dump 11-port-picker-tujuan
+tap_text "Fa0/0" 3
+shot 12-kabel-terpasang; dump 12-kabel-terpasang
+
+echo "== inspector 2801 tema sheet =="
+tap_text "Selesai" 2
+tap 150 340 3
+shot 13-inspector-2801; dump 13-inspector-2801
+tap_text "CLI" 3
+shot 14-cli-2801; dump 14-cli-2801
+
+echo "== selesai =="
+ls -lh shots/
