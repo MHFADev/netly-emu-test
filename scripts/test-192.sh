@@ -138,9 +138,9 @@ place_model "3560-48PS" "3560-48PS" 400 300 "05"
 place_model "3560G-24TS" "3560G-24TS" 270 440 "06"
 sleep 4
 shot 07-tiga-switch; dump 07-tiga-switch
-inspect_cli "Switch0" "08"
-inspect_cli "Switch1" "09"
-inspect_cli "Switch2" "10"
+inspect_cli "Multilayer Switch0" "08"
+inspect_cli "Multilayer Switch1" "09"
+inspect_cli "Multilayer Switch2" "10"
 echo "== kabel Otomatis dari strip terlipat (ketuk strip dulu) =="
 tap_text "Switches" 3
 shot 11-dock-mengembang; dump 11-dock-mengembang
@@ -148,9 +148,9 @@ tap_text "Kabel" 3
 shot 12-dock-kabel; dump 12-dock-kabel
 tap_text "Otomatis" 3
 shot 13-mode-kabel-dock-melipat; dump 13-mode-kabel
-tap_device "Switch0" 3
+tap_device "Multilayer Switch0" 3
 shot 14-sumber-terpilih; dump 14-sumber-terpilih
-tap_device "Switch1" 4
+tap_device "Multilayer Switch1" 4
 shot 15-kabel-terpasang; dump 15-kabel-terpasang
 sleep 6
 tap_text "Pas ke Layar" 3
