@@ -126,24 +126,23 @@ sleep 8
 shot 01-welcome; dump 01-welcome
 tap_text "Lewati" 3
 sleep 3
+tap_text "Nanti saja" 3
 shot 02-workspace-awal; dump 02-workspace-awal
 # Perangkat pertama mepet tepi atas kanvas: labelnya jangan
 # ketutup pill petunjuk (2.0.2 zona HUD atas).
 place_model "3750-24TS" "3750-24TS" 150 195 "03"
 sleep 6
 shot 04-label-vs-pill; dump 04-label-vs-pill
-place_model "3750G-24TS" "3750G-24TS" 400 300 "05"
 place_model "3750X-24T" "3750X-24T" 270 470 "07"
 inspect_cli "Multilayer Switch0" "09"
 inspect_cli "Multilayer Switch1" "10"
-inspect_cli "Multilayer Switch2" "11"
 echo "== kabel Otomatis =="
 tap_text "Switches" 3
 tap_text "Kabel" 3
 tap_text "Otomatis" 3
 shot 13-mode-kabel; dump 13-mode-kabel
 tap_device "Multilayer Switch1" 3
-tap_device "Multilayer Switch2" 4
+tap_device "Multilayer Switch0" 4
 shot 15-kabel-terpasang; dump 15-kabel-terpasang
 sleep 6
 shot 17-akhir; dump 17-akhir
