@@ -150,7 +150,7 @@ shot 02-workspace-awal; dump 02-workspace-awal
 # REPRO run#75: Ceiling Fan diketuk persis (270,250) yang dulu
 # tertelan pill dua baris. Pill 2.2.9 satu baris -> harus terpasang.
 place_model "Ceiling Fan" "Ceiling Fan" 270 250 "03"
-if grep -q 'SmartFan0' "shots/03-Ceiling Fan-ditaruh.xml"; then echo "HASIL repro-fan-270-250 OK"; else echo "HASIL repro-fan-270-250 GAGAL"; fi
+if grep -q 'CeilingFan0' "shots/03-Ceiling Fan-ditaruh.xml"; then echo "HASIL repro-fan-270-250 OK"; else echo "HASIL repro-fan-270-250 GAGAL"; fi
 # MikroTik pertama + PC untuk WinBox
 place_model "RB750Gr3" "RB750Gr3 (hEX)" 110 400 "04"
 inspect_at 110 400 "05-rb750"
