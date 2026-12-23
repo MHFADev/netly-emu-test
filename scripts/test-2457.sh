@@ -293,7 +293,7 @@ place_model "PC-PT" "PC-PT" 150 620 "11"
 close_nextstep
 place_model "2950-24" "2950-24" 390 620 "11b"
 close_nextstep
-tap_text "End Devices" 3
+tap_text "ketuk buka" 3
 tap_text "Kabel" 3
 tap_text "Otomatis" 3
 shot 12-kabel-kedua-dipilih; dump 12-kabel-kedua-dipilih
