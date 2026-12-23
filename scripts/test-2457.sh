@@ -276,16 +276,7 @@ shot 06-kabel-dipilih; dump 06-kabel-dipilih
 if grep -q 'ketuk perangkat 1' shots/06-kabel-dipilih.xml; then echo "HASIL pill siaga sebelum kabel TAMPIL (memang harus)"; else echo "HASIL pill siaga sebelum kabel CEK MANUAL"; fi
 tap_icon "PC0" 3
 shot 07-kabel-sumber; dump 07-kabel-sumber
-python3 - <<'PYEOF' > /tmp/pc1.txt
-import re
-xml=open('shots/07-kabel-sumber.xml',encoding='utf-8',errors='ignore').read()
-for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',xml):
-    if m.group(1).strip()=='PC1':
-        x1,y1,x2,y2=map(int,m.groups()[1:]); print((x1+x2)//2,(y1+y2)//2+45); break
-PYEOF
-read PX PY < /tmp/pc1.txt
-echo "TAP ikon PC1 (label+45) -> $PX $PY"
-tap "$PX" "$PY" 4
+tap_icon "PC1" 4
 shot 08-terkabel; dump 08-terkabel
 if grep -q 'Terhubung' shots/08-terkabel.xml; then echo "HASIL kabel terhubung OK"; else echo "HASIL kabel CEK MANUAL"; fi
 if grep -q 'ketuk perangkat 1' shots/08-terkabel.xml; then echo "HASIL pill siaga sesudah terhubung MASIH TAMPIL (gagal 2.4.57)"; else echo "HASIL pill siaga sesudah terhubung HILANG OK"; fi
