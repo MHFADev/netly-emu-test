@@ -306,18 +306,19 @@ shot 09-topologi; dump 09-topologi
 tap_device "SBC0" 3
 close_donation
 shot 10-sbc-inspector; dump 10-sbc-inspector
-tap_text "Programming" 3
+tap_text "Program" 3
 shot 11-programming; dump 11-programming
 if grep -q 'Contoh Blink' shots/11-programming.xml; then echo "HASIL tab Programming OK"; else echo "HASIL tab Programming CEK MANUAL screenshot 11"; fi
 tap_text "Jalankan" 3
 shot 12-blink-jalan; dump 12-blink-jalan
-if grep -q 'LED menyala' shots/12-blink-jalan.xml; then echo "HASIL blink log OK"; else echo "HASIL blink CEK MANUAL screenshot 12 (log mungkin di bawah lipatan)"; fi
+if grep -q 'Program selesai' shots/12-blink-jalan.xml; then echo "HASIL blink verdict OK"; else echo "HASIL blink CEK MANUAL screenshot 12"; fi
 tap_text "Contoh Sensor" 2
 tap_text "Jalankan" 3
 shot 13-sensor-jalan; dump 13-sensor-jalan
-if grep -q 'Ada gerakan' shots/13-sensor-jalan.xml; then echo "HASIL sensor gerakan OK"; else echo "HASIL sensor CEK MANUAL screenshot 13"; fi
+if grep -q 'Program selesai' shots/13-sensor-jalan.xml; then echo "HASIL sensor verdict OK"; else echo "HASIL sensor CEK MANUAL screenshot 13"; fi
 # Gulir panel ke bawah buat lihat pin+log
 adb shell input swipe 270 700 270 300 400; sleep 2
 shot 14-pin-log; dump 14-pin-log
-if grep -q 'Pin 13' shots/14-pin-log.xml; then echo "HASIL pin 13 tampil OK"; else echo "HASIL pin CEK MANUAL screenshot 14"; fi
+if grep -q 'Pin 13 OUTPUT' shots/14-pin-log.xml; then echo "HASIL pin 13 OUTPUT OK"; else echo "HASIL pin CEK MANUAL screenshot 14"; fi
+if grep -q 'Sensor gerak = 1' shots/14-pin-log.xml; then echo "HASIL log sensor=1 OK"; else echo "HASIL log sensor CEK MANUAL screenshot 14"; fi
 echo "SELESAI"
