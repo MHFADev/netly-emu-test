@@ -262,7 +262,8 @@ PYEOF
 # "Password Peer (bila ada)" yang membungkus 2 baris mendarat di
 # label, fokus tetap di field IP sebelumnya sehingga password
 # terketik menempel di IP (temuan run#239: 127.0.0.1rahasia).
-# tap_field mengetuk titik di bawah-tengah label = badan field.
+# tap_field mengetuk titik di dalam field dekat dasar label
+# (run#240: y2+36 mendarat 12px di bawah field, fokus tak pindah).
 tap_field() {
   local label="$1" wait_s="${2:-2}"
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
@@ -275,7 +276,7 @@ xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
 for m in re.finditer(r'text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
     if label.lower() in m.group(1).lower():
         x1, y1, x2, y2 = map(int, m.groups()[1:])
-        print((x1 + x2) // 2, y2 + 36)
+        print((x1 + x2) // 2, y2 - 10)
         break
 PYEOF
 )
