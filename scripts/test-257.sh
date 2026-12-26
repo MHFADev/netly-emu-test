@@ -301,6 +301,11 @@ shot 07-wlc-inspector; dump 07-wlc-inspector
 tap_text "CLI" 3
 shot 08-wlc-cli; dump 08-wlc-cli
 cli_enter "enable"
+cli_enter "configure terminal"
+cli_enter "interface gigabitethernet1"
+cli_enter "ip address 192.168.1.2 255.255.255.0"
+cli_enter "no shutdown"
+cli_enter "end"
 cli_enter "config country ID"
 cli_enter "config wlan create 1 Kelas TKJ-Kelas"
 cli_enter "config wlan security 1 wpa2-psk belajar123"
@@ -319,6 +324,8 @@ key 4 2
 shot 13-kembali; dump 13-kembali
 tap_device "WLC0" 3
 close_donation
+tap_text "Config" 3
+adb shell input swipe 270 700 270 300 400; sleep 2
 adb shell input swipe 270 700 270 300 400; sleep 2
 shot 14-wlc-panel-wlan; dump 14-wlc-panel-wlan
 if grep -q 'TKJ-Kelas' shots/14-wlc-panel-wlan.xml; then echo "HASIL panel WLAN OK"; else echo "HASIL panel WLAN CEK MANUAL screenshot 14"; fi
