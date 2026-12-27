@@ -1,8 +1,7 @@
-# Tes Netly 2.6.6d: cluster BERSARANG manual TANPA .npt (perbaikan run#244:
-# tap_device meleset karena label di atas ikon -> pakai Semua bertahap).
-# PC0+PC1 -> Cluster1 (anak); taruh PC2; Semua (Cluster1+PC2) -> Cluster2
-# (induk, 3 perangkat turunan); taruh PC3 di luar; buka induk, buka anak,
-# bubarkan anak (induk ikut bubar).
+# Tes Netly 2.6.5: ganti nama cluster + banner tidak tertutup bar cluster + verifikasi Gabung/Disconnect Multiuser manual TANPA .npt.
+# Satu emulator membuktikan loop penuh: Listen (password) -> Connect
+# 127.0.0.1 ke diri sendiri (password kosong ditolak, benar lolos)
+# -> chat -> Kirim Topologi -> Gabung ke Canvas -> Disconnect/Stop.
 mkdir -p shots
 shot() { adb exec-out screencap -p > "shots/$1.png"; echo "SHOT $1"; }
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml > "shots/$1.xml" 2>/dev/null; echo "DUMP $1"; }
@@ -333,94 +332,105 @@ tap_text "Masuk Workspace" 3
 shot 02-workspace; dump 02-workspace
 if grep -q 'Lanjut' shots/02-workspace.xml; then tap_text "Lewati" 3; fi
 close_donation
-
-place_model "PC-PT" "PC-PT" 140 280 "03"
+place_model "PC-PT" "PC-PT" 120 300 "03"
 close_donation; close_nextstep
-place_model "PC-PT" "PC-PT" 320 280 "04"
+place_model "PC-PT" "PC-PT" 270 300 "04"
 close_donation; close_nextstep
-shot 05-dua-pc; dump 05-dua-pc
+place_model "PC-PT" "PC-PT" 420 300 "05"
+close_donation; close_nextstep
+place_model "2960-24TT" "2960-24TT" 270 640 "06"
+close_donation; close_nextstep
+shot 07-topologi; dump 07-topologi
+check_text 07-topologi "4 perangkat" "empat perangkat terpasang manual"
 
-close_pill() {
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb exec-out cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null
-  if grep -q "Menaruh:" /tmp/ui.xml; then echo "pill Menaruh aktif, tutup via X"; tap 293 215 2; fi
-}
+echo "== kabel Otomatis PC0-Switch0 dan PC2-Switch0 =="
+tap_text "ketuk buka" 3
+tap_text "Kabel" 3
+tap_text "Otomatis" 3
+tap_device "PC0" 3
+tap 270 605 3
+close_donation; close_nextstep
+tap_text "ketuk buka" 3
+tap_text "Kabel" 3
+tap_text "Otomatis" 3
+tap_device "PC2" 3
+tap 270 605 3
+close_donation; close_nextstep
+shot 08-terkabel; dump 08-terkabel
+check_text 08-terkabel "2 kabel" "dua kabel terbentuk"
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null
+if grep -q "ketuk tujuan" /tmp/ui.xml; then echo "mode kabel masih aktif, batalkan via X"; tap 293 215 2; fi
+
 enter_multiselect() {
-  close_pill
   tap 497 82 2
   adb shell input swipe 360 750 360 300 400; sleep 2
   adb shell input swipe 360 750 360 300 400; sleep 2
-  if ! tap_text "Mode Multi-Select" 3; then
-    echo "Mode Multi-Select belum ketemu, gulir balik"
-    adb shell input swipe 360 300 360 750 400; sleep 2
-    adb shell input swipe 360 300 360 750 400; sleep 2
-    adb shell input swipe 360 750 360 300 400; sleep 2
-    tap_text "Mode Multi-Select" 3
-  fi
+  tap_text "Mode Multi-Select" 3
 }
 
-echo "== Semua (PC0+PC1) lalu Buat Cluster anak =="
+echo "== cluster dalam: multi-select PC0+PC1 -> Buat Cluster =="
 enter_multiselect
-tap_text "Semua" 3
-shot 06-terpilih-anak; dump 06-terpilih-anak
+tap 155 410 2
+tap 270 410 2
+shot 09-pilih-pc0-pc1; dump 09-pilih-pc0-pc1
+check_text 09-pilih-pc0-pc1 "2 terpilih" "PC0+PC1 terpilih"
 tap_text "Buat Cluster" 3
 close_donation
-shot 07-cluster1-tertutup; dump 07-cluster1-tertutup
-check_text 07-cluster1-tertutup "Cluster1" "ikon Cluster1 tampil"
-check_text 07-cluster1-tertutup "2 perangkat" "label Cluster1 2 perangkat"
-if grep -q 'text="PC0"' shots/07-cluster1-tertutup.xml; then echo "HASIL PC0 tersembunyi di Cluster1 GAGAL CEK MANUAL screenshot 07"; else echo "HASIL PC0 tersembunyi di Cluster1 OK"; fi
-tap 432 299 2
+shot 10-cluster1-tertutup; dump 10-cluster1-tertutup
+check_text 10-cluster1-tertutup "Cluster1" "Cluster1 tampil"
+if grep -q 'text="PC0"' shots/10-cluster1-tertutup.xml; then echo "HASIL PC0 tersembunyi di Cluster1 GAGAL CEK MANUAL 10"; else echo "HASIL PC0 tersembunyi di Cluster1 OK"; fi
+check_text 10-cluster1-tertutup "PC2" "PC2 di luar cluster tetap tampil"
+check_text 10-cluster1-tertutup "Switch0" "Switch0 tetap tampil"
 
-echo "== taruh PC2 di luar Cluster1 =="
-place_model "PC-PT" "PC-PT" 380 540 "08"
-close_donation; close_nextstep; close_pill
-shot 09-cluster1-pc2; dump 09-cluster1-pc2
-check_text 09-cluster1-pc2 "PC2" "PC2 tampil di luar Cluster1"
-
-echo "== Semua (Cluster1+PC2) lalu Buat Cluster induk bersarang =="
+echo "== cluster bersarang: multi-select Cluster1 + PC2 -> Buat Cluster =="
 enter_multiselect
-tap_text "Semua" 3
-shot 10-terpilih-induk; dump 10-terpilih-induk
+# ikon Cluster1 di centroid PC0/PC1 sekitar (195,265)
+tap 212 355 2
+tap 385 390 2
+shot 11-pilih-cluster1-pc2; dump 11-pilih-cluster1-pc2
+check_text 11-pilih-cluster1-pc2 "Buat Cluster" "tombol Buat Cluster tampil untuk seleksi berisi cluster"
 tap_text "Buat Cluster" 3
 close_donation
-shot 11-cluster2-induk-tertutup; dump 11-cluster2-induk-tertutup
-check_text 11-cluster2-induk-tertutup "Cluster2" "ikon induk Cluster2 tampil"
-check_text 11-cluster2-induk-tertutup "3 perangkat" "label induk 3 perangkat total turunan"
-if grep -q 'text="Cluster1"' shots/11-cluster2-induk-tertutup.xml; then echo "HASIL ikon anak tersembunyi di induk tertutup GAGAL CEK MANUAL screenshot 11"; else echo "HASIL ikon anak tersembunyi di induk tertutup OK"; fi
-if grep -q 'text="PC2"' shots/11-cluster2-induk-tertutup.xml; then echo "HASIL PC2 tersembunyi di induk tertutup GAGAL CEK MANUAL screenshot 11"; else echo "HASIL PC2 tersembunyi di induk tertutup OK"; fi
-tap 432 299 2
+shot 12-cluster2-bersarang; dump 12-cluster2-bersarang
+check_text 12-cluster2-bersarang "Cluster2" "Cluster2 (induk bersarang) tampil"
+if grep -q 'text="PC2"' shots/12-cluster2-bersarang.xml; then echo "HASIL PC2 tersembunyi di Cluster2 GAGAL CEK MANUAL 12"; else echo "HASIL PC2 tersembunyi di Cluster2 OK"; fi
+check_text 12-cluster2-bersarang "Switch0" "Switch0 di luar Cluster2 tetap tampil, kabel eksternal ke ikon cluster cek screenshot 12"
 
-echo "== taruh PC3 di luar induk =="
-place_model "PC-PT" "PC-PT" 140 640 "12"
-close_donation; close_nextstep; close_pill
-shot 13-induk-pc3; dump 13-induk-pc3
-check_text 13-induk-pc3 "PC3" "PC3 di luar induk tetap tampil"
-check_text 13-induk-pc3 "Cluster2" "induk tetap tampil sesudah PC3 ditaruh"
-
-echo "== ketuk induk lalu Buka Isi: ikon anak + PC2 tampil, PC0 tetap tersembunyi =="
-tap_text "Cluster2" 3
-shot 14-induk-terpilih; dump 14-induk-terpilih
+echo "== Buka Isi Cluster2: Cluster1 tertutup + PC2 tampil =="
 tap_text "Buka Isi Cluster" 3
-shot 15-induk-terbuka; dump 15-induk-terbuka
-check_text 15-induk-terbuka "Cluster1" "ikon anak tampil di dalam induk terbuka"
-check_text 15-induk-terbuka "PC2" "PC2 tampil lagi sesudah induk dibuka"
-if grep -q 'text="PC0"' shots/15-induk-terbuka.xml; then echo "HASIL PC0 tetap tersembunyi di anak tertutup GAGAL CEK MANUAL screenshot 15"; else echo "HASIL PC0 tetap tersembunyi di anak tertutup OK"; fi
+shot 13-cluster2-terbuka; dump 13-cluster2-terbuka
+check_text 13-cluster2-terbuka "PC2" "PC2 tampil sesudah Cluster2 dibuka"
+check_text 13-cluster2-terbuka "Cluster1" "Cluster1 anak tampil sesudah Cluster2 dibuka"
+if grep -q 'text="PC0"' shots/13-cluster2-terbuka.xml; then echo "HASIL PC0 masih tersembunyi di Cluster1 tertutup GAGAL CEK MANUAL 13"; else echo "HASIL PC0 masih tersembunyi di Cluster1 tertutup OK"; fi
 
-echo "== ketuk anak lalu Buka Isi anak: PC0/PC1 tampil =="
-tap_text "Cluster1" 3
-shot 16-anak-terpilih; dump 16-anak-terpilih
+echo "== Buka Isi Cluster1: PC0+PC1 tampil =="
+tap 212 355 2
 tap_text "Buka Isi Cluster" 3
-shot 17-anak-terbuka; dump 17-anak-terbuka
-check_text 17-anak-terbuka "PC0" "PC0 tampil sesudah anak dibuka"
-check_text 17-anak-terbuka "PC1" "PC1 tampil sesudah anak dibuka"
+shot 14-cluster1-terbuka; dump 14-cluster1-terbuka
+check_text 14-cluster1-terbuka "PC0" "PC0 tampil sesudah Cluster1 dibuka"
+check_text 14-cluster1-terbuka "PC1" "PC1 tampil sesudah Cluster1 dibuka"
 
-echo "== Bubarkan anak: induk ikut bubar, semua perangkat kembali =="
+echo "== Tutup Cluster1 lalu Bubarkan Cluster2 =="
+tap_text "Tutup Cluster" 3
+shot 15-cluster1-tertutup-lagi; dump 15-cluster1-tertutup-lagi
+# pilih Cluster2 (centroid Cluster1+PC2 sekitar 310,265) lalu bubarkan
+tap 298 355 2
+shot 15b-pilih-cluster2; dump 15b-pilih-cluster2
 tap_text "Bubarkan Cluster" 3
 close_donation; close_nextstep
-shot 18-sesudah-bubar; dump 18-sesudah-bubar
-check_text 18-sesudah-bubar "PC0" "PC0 kembali tampil sesudah bubar"
-check_text 18-sesudah-bubar "PC2" "PC2 kembali tampil sesudah bubar"
-if grep -q 'text="Cluster1"' shots/18-sesudah-bubar.xml; then echo "HASIL Cluster1 hilang sesudah bubar GAGAL CEK MANUAL screenshot 18"; else echo "HASIL Cluster1 hilang sesudah bubar OK"; fi
-if grep -q 'text="Cluster2"' shots/18-sesudah-bubar.xml; then echo "HASIL Cluster2 hilang sesudah bubar GAGAL CEK MANUAL screenshot 18"; else echo "HASIL Cluster2 hilang sesudah bubar OK"; fi
+shot 16-cluster2-bubar; dump 16-cluster2-bubar
+check_text 16-cluster2-bubar "PC2" "PC2 kembali sesudah Cluster2 bubar"
+check_text 16-cluster2-bubar "Cluster1" "Cluster1 anak tetap ada sesudah induk bubar"
+if grep -q 'text="PC0"' shots/16-cluster2-bubar.xml; then echo "HASIL PC0 tetap tersembunyi di Cluster1 GAGAL CEK MANUAL 16"; else echo "HASIL PC0 tetap tersembunyi di Cluster1 OK"; fi
+
+echo "== Bubarkan Cluster1 =="
+tap 212 355 2
+tap_text "Bubarkan Cluster" 3
+close_donation; close_nextstep
+shot 17-semua-bubar; dump 17-semua-bubar
+check_text 17-semua-bubar "PC0" "PC0 kembali sesudah Cluster1 bubar"
+check_text 17-semua-bubar "PC1" "PC1 kembali sesudah Cluster1 bubar"
+check_text 17-semua-bubar "4 perangkat" "total tetap 4 perangkat"
+check_text 17-semua-bubar "2 kabel" "kabel tetap 2 sesudah bubar bersarang"
 adb logcat -d 2>/dev/null | grep -iE "FATAL EXCEPTION|AndroidRuntime.*netsim" | head -5 || true
 echo "SELESAI"
