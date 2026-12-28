@@ -338,7 +338,8 @@ shot 05-dua-perangkat; dump 05-dua-perangkat
 check_text 05-dua-perangkat "2 perangkat" "dua perangkat terpasang manual"
 
 echo "== kabel Otomatis PC0-Switch0 =="
-tap_text "ketuk buka" 3
+tap_text "ketuk buka" 3 || tap 495 792 3
+shot 10b-dock-terbuka; dump 10b-dock-terbuka
 tap_text "Kabel" 3
 tap_text "Otomatis" 3
 tap_device "PC0" 3
@@ -350,7 +351,8 @@ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdc
 if grep -q "ketuk tujuan" /tmp/ui.xml; then echo "mode kabel masih aktif, batalkan via X"; tap 293 215 2; fi
 
 echo "== buka dock dulu (chip alat di baris cepat dock) =="
-tap_text "ketuk buka" 3
+tap_text "ketuk buka" 3 || tap 495 792 3
+shot 10b-dock-terbuka; dump 10b-dock-terbuka
 shot 06b-dock-terbuka; dump 06b-dock-terbuka
 echo "== penggaris: ukur PC0 ke Switch0 =="
 tap_text "Penggaris" 3
@@ -361,31 +363,32 @@ shot 08-titik-pertama; dump 08-titik-pertama
 tap_device "Switch0" 3
 shot 09-hasil-ukur; dump 09-hasil-ukur
 check_text 09-hasil-ukur "Jarak" "label jarak meter tampil"
-tap_text "Batal" 3
-shot 10-penggaris-mati; dump 10-penggaris-mati
+tap 423 293 3
+shot 10-penggaris-mati; dump 10-penggaris-mati; if grep -q "Mode Penggaris" shots/10-penggaris-mati.xml; then echo "HASIL: GAGAL - mode penggaris masih aktif"; else echo "HASIL: OK - mode penggaris mati"; fi
 
 echo "== aksesori Cable Ties menahan rute kabel =="
-tap_text "ketuk buka" 3
+tap_text "ketuk buka" 3 || tap 495 792 3
+shot 10b-dock-terbuka; dump 10b-dock-terbuka
 tap_text "Aksesori Kabel" 3
 shot 11-kartu-aksesori; dump 11-kartu-aksesori
 check_text 11-kartu-aksesori "Cable Ties" "kartu jenis aksesori tampil"
 tap_text "Cable Ties" 3
 shot 12-pilih-ties; dump 12-pilih-ties
-tap 270 520 3
+tap 270 500 3
 shot 13-ties-ditaruh; dump 13-ties-ditaruh
 check_text 13-ties-ditaruh "menahan" "status aksesori menahan kabel"
-tap_text "Batal" 3
+tap_text "Batal" 3 || tap 423 293 3
 shot 14-rute-lewat-ties; dump 14-rute-lewat-ties
 check_text 14-rute-lewat-ties "1 kabel" "kabel tetap 1, rute lewat ties cek screenshot 14"
 
 echo "== ketuk aksesori: dialog info/hapus =="
-tap 270 520 3
+tap 270 500 3
 shot 15-dialog-aksesori; dump 15-dialog-aksesori
 check_text 15-dialog-aksesori "Hapus Aksesori" "dialog aksesori terbuka"
 tap_text "Tutup" 3
 
 echo "== dialog kabel: error kependekan tampil utuh =="
-for pt in "200 470" "340 470" "200 490" "340 490" "160 430" "380 430"; do
+for pt in "270 505" "230 500" "310 500"; do
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null
   if grep -q "Panjang kabel (meter)" /tmp/ui.xml; then break; fi
   echo "coba ketuk kabel di $pt"; tap $pt 2
