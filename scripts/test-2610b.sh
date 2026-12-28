@@ -350,8 +350,7 @@ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdc
 if grep -q "ketuk tujuan" /tmp/ui.xml; then echo "mode kabel masih aktif, batalkan via X"; tap 293 215 2; fi
 
 echo "== buka dock dulu (chip alat di baris cepat dock) =="
-tap_text "ketuk buka" 3 || tap 495 792 3
-shot 10b-dock-terbuka; dump 10b-dock-terbuka
+tap_text "ketuk buka" 3
 shot 06b-dock-terbuka; dump 06b-dock-terbuka
 echo "== penggaris: ukur PC0 ke Switch0 =="
 tap_text "Penggaris" 3
