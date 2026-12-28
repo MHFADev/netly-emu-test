@@ -402,10 +402,15 @@ shot 19-find-ether3; dump 19-find-ether3
 check_text 19-find-ether3 "1 ketemu" "Find ether3 ketemu satu"
 tap_text "Find" 2
 
-echo "== tab VLAN kosong jujur =="
+echo "== tab VLAN kosong jujur (geser baris tab dulu) =="
+adb shell input swipe 480 470 220 470 300; sleep 2
+adb shell input swipe 480 470 220 470 300; sleep 2
+shot 20a-tab-digeser; dump 20a-tab-digeser
 tap_text "VLAN" 3
 shot 20-tab-vlan; dump 20-tab-vlan
 check_text 20-tab-vlan "Belum ada interface VLAN" "tab VLAN kosong beralasan"
+adb shell input swipe 220 470 480 470 300; sleep 2
+adb shell input swipe 220 470 480 470 300; sleep 2
 tap_text "Interface" 3
 
 echo "== Queues: New dari toolbar, Disable, Remove =="
@@ -434,6 +439,8 @@ echo "== keluar WinBox, pill penggaris tombol Selesai =="
 tap_text "Disconnect" 3
 shot 26-loader-lagi; dump 26-loader-lagi
 tap_text "Tutup" 3
+shot 27-inspector-lagi; dump 27-inspector-lagi
+tap 497 102 3
 shot 27-kanvas-lagi; dump 27-kanvas-lagi
 tap_text "ketuk buka" 3
 tap_text "Penggaris" 3
