@@ -338,8 +338,7 @@ shot 05-dua-perangkat; dump 05-dua-perangkat
 check_text 05-dua-perangkat "2 perangkat" "dua perangkat terpasang manual"
 
 echo "== kabel Otomatis PC0-Switch0 =="
-tap_text "ketuk buka" 3 || tap 495 792 3
-shot 10b-dock-terbuka; dump 10b-dock-terbuka
+tap_text "ketuk buka" 3
 tap_text "Kabel" 3
 tap_text "Otomatis" 3
 tap_device "PC0" 3
